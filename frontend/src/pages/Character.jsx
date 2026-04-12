@@ -90,17 +90,11 @@ export default function CharacterPage() {
 
   const handleReplaceVa = async (e, oldVaId) => {
     e.preventDefault()
-    if (!newVaName.trim()) return
+    if (!newVaId) return
     setSavingVa(true)
     try {
       await deleteCast(Number(id), oldVaId)
-      const payload = { character_id: Number(id), work_id: data.work?.id }
-      if (newVaId) {
-        payload.voice_actor_id = newVaId
-      } else {
-        payload.voice_actor_name = newVaName
-      }
-      await createCast(payload)
+      await createCast({ character_id: Number(id), work_id: data.work?.id, voice_actor_id: newVaId })
       setReplacingVaId(null)
       fetchData()
     } catch {
@@ -211,23 +205,31 @@ export default function CharacterPage() {
               {data.voice_actors.map((va) => (
                 <div key={va.id}>
                   {replacingVaId === va.id ? (
-                    <form onSubmit={(e) => handleReplaceVa(e, va.id)} className="flex items-center gap-2">
-                      <div className="flex-1 max-w-xs">
-                        <SearchableInput
-                          placeholder="新しい声優名を入力..."
-                          entityType="voice_actors"
-                          value={newVaName}
-                          onChange={setNewVaName}
-                          onSelect={setNewVaId}
-                        />
-                      </div>
-                      <button type="submit" disabled={savingVa || !newVaName.trim()} className="px-3 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors">
-                        {savingVa ? '保存中...' : '保存'}
-                      </button>
-                      <button type="button" onClick={cancelReplace} className="px-3 py-2 text-gray-500 text-sm hover:text-gray-700">
-                        キャンセル
-                      </button>
-                    </form>
+                    <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3">
+                      <p className="text-xs text-indigo-500 mb-2 font-medium">
+                        「{va.name}」を別の声優に変更
+                      </p>
+                      <form onSubmit={(e) => handleReplaceVa(e, va.id)} className="flex items-center gap-2">
+                        <div className="flex-1 max-w-xs">
+                          <SearchableInput
+                            placeholder="声優名を検索して選択..."
+                            entityType="voice_actors"
+                            value={newVaName}
+                            onChange={(v) => { setNewVaName(v); setNewVaId(null) }}
+                            onSelect={setNewVaId}
+                          />
+                        </div>
+                        <button type="submit" disabled={savingVa || !newVaId} className="px-3 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors">
+                          {savingVa ? '保存中...' : '変更する'}
+                        </button>
+                        <button type="button" onClick={cancelReplace} className="px-2 py-2 text-gray-400 hover:text-gray-600 transition-colors" title="キャンセル">
+                          ✕
+                        </button>
+                      </form>
+                      {!newVaId && newVaName.trim() && (
+                        <p className="text-xs text-amber-500 mt-1">候補から声優を選択してください</p>
+                      )}
+                    </div>
                   ) : (
                     <div className="flex items-center gap-2">
                       <Link to={`/voice-actors/${va.id}`} className="flex items-center gap-2 bg-white rounded-full px-3 py-2 shadow-sm hover:shadow-md transition-shadow">
@@ -240,8 +242,8 @@ export default function CharacterPage() {
                         </div>
                         <span className="text-sm font-medium text-gray-700">{va.name}</span>
                       </Link>
-                      <button onClick={() => startReplace(va.id)} className="text-xs text-gray-400 hover:text-indigo-600 border border-gray-200 rounded px-2 py-1 hover:border-indigo-400 transition-colors">
-                        変更
+                      <button onClick={() => startReplace(va.id)} className="text-gray-400 hover:text-indigo-600 transition-colors" title="声優を変更">
+                        ✏️
                       </button>
                       <button onClick={() => handleDeleteCast(va.id)} className="text-gray-300 hover:text-red-400 transition-colors text-sm" title="削除">
                         ×
