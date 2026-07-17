@@ -49,6 +49,9 @@ export default function VoiceActorPage() {
   if (loading) return <div className="text-center py-20 text-gray-400">読み込み中...</div>
   if (!data) return <div className="text-center py-20 text-red-400">見つかりませんでした</div>
 
+  // APIに不整合データが混ざっても、画面全体を白画面にしない。
+  const validWorks = (data.works || []).filter(({ work }) => work)
+
   return (
     <main className="max-w-5xl mx-auto px-4 py-8">
       {/* プロフィール */}
@@ -128,10 +131,10 @@ export default function VoiceActorPage() {
           + キャラ追加
         </button>
       </div>
-      {data.works.length === 0 ? (
+      {validWorks.length === 0 ? (
         <p className="text-gray-400">出演データがありません</p>
       ) : (
-        data.works.map(({ work, characters }) => (
+        validWorks.map(({ work, characters }) => (
           <section key={work.id} className="mb-8">
             <Link to={`/works/${work.id}`}>
               <h2 className="text-lg font-bold text-indigo-600 hover:underline mb-3">

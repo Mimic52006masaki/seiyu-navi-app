@@ -26,7 +26,13 @@ class VoiceActorController extends Controller
         // キャラを作品ごとにグルーピング
         $byWork = [];
         foreach ($voiceActor->characters as $character) {
-            $workId = $character->work_id;
+            // 関連作品が削除済みなどの不整合データでも、
+            // 詳細画面全体をクラッシュさせない。
+            if ($character->work === null) {
+                continue;
+            }
+
+            $workId = $character->work->id;
             if (!isset($byWork[$workId])) {
                 $byWork[$workId] = [
                     'work' => $character->work,
